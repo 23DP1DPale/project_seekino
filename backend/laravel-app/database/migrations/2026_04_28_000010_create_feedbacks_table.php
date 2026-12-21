@@ -25,7 +25,11 @@ return new class extends Migration
             $table->foreign('user')->references('id')->on('users')->cascadeOnDelete();
         });
 
-        DB::statement('ALTER TABLE feedbacks ADD CONSTRAINT feedbacks_rating_check CHECK (rating >= 1.0 AND rating <= 5.0)');
+        // SQLite cannot add a CHECK constraint with ALTER TABLE. The correction
+        // migration also covers databases where this migration has already run.
+        if (DB::getDriverName() !== 'sqlite') {
+            DB::statement('ALTER TABLE feedbacks ADD CONSTRAINT feedbacks_rating_check CHECK (rating >= 1.0 AND rating <= 5.0)');
+        }
     }
 
     public function down(): void

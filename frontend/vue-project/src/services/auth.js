@@ -1,6 +1,5 @@
 import { computed, ref } from 'vue'
-
-export const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000'
+import { apiBaseUrl } from './api'
 
 // Sesija tiek glabāta localStorage, lai lietotājs paliktu pieslēdzies pēc lapas pārlādes.
 const token = ref(localStorage.getItem('seekino_token') || '')

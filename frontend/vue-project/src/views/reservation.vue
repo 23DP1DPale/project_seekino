@@ -142,11 +142,11 @@
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { apiBaseUrl } from '@/services/api'
 import { useAuth } from '@/services/auth'
 
 const route = useRoute()
 const router = useRouter()
-const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000'
 const { token, isAuthenticated, clearSession } = useAuth()
 const loading = ref(false)
 const error = ref('')

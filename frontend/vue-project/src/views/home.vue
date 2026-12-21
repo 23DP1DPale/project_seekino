@@ -186,6 +186,8 @@
 
 <script setup>
 import { computed, onMounted, ref } from 'vue'
+import { apiBaseUrl } from '@/services/api'
+
 const movies = ref([])
 const moviesLoading = ref(false)
 const moviesError = ref('')
@@ -196,7 +198,6 @@ const screeningsError = ref('')
 
 const displayedMovies = computed(() => movies.value.slice(0, 3))
 const featuredShows = computed(() => upcomingShows.value.slice(0, 4))
-const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000'
 const defaultMoviePoster = 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=1000&q=80'
 
 const priceLabel = (price) => price === null || price === undefined || price === ''

@@ -135,11 +135,9 @@ npm install
 
 ### 5. API adreses konfigurācija
 
-Ja nepieciešams, izveido `frontend/vue-project/.env` failu:
+Izstrādes vidē Vite pārsūta relatīvos `/api/...` pieprasījumus uz Laravel serveri (`http://127.0.0.1:8000`). GitHub Codespaces vidē pietiek atvērt frontend portu 5173.
 
-```env
-VITE_API_BASE_URL=http://127.0.0.1:8000
-```
+Ja izmanto citu API adresi, vari norādīt `VITE_API_BASE_URL` failā `frontend/vue-project/.env` (piemēram, produkcijas API adresei). Šī vērtība pārraksta noklusējumu. Lai izstrādes vidē izmantotu Vite proxy, atstāj mainīgo nenorādītu vai tukšu. Pēc konfigurācijas maiņas pārstartē Vite.
 
 ---
 
@@ -162,7 +160,7 @@ http://127.0.0.1:8000
 
 ```bash
 cd frontend/vue-project
-npm run dev
+npm run dev -- --host 0.0.0.0
 ```
 
 Vue lietotne parasti būs pieejama:
@@ -265,7 +263,7 @@ Projekta PWA, OWASP, WCAG un funkcionālo prasību kopsavilkums pieejams [docs/r
 
 ## Piezīmes
 
-- Frontend pēc noklusējuma pieslēdzas API adresei `http://127.0.0.1:8000`.
+- Izstrādes vidē frontend pēc noklusējuma izmanto Vite proxy. Produkcijas kompilācijā noklusējuma API adrese ir `http://127.0.0.1:8000`, ja nav norādīts `VITE_API_BASE_URL`.
 - Administratora sadaļas paredzētas lietotājiem ar `admin` lomu.
 - Ja datubāze ir tukša, vispirms jāpalaiž migrācijas un seeders.
 - Rezerves datubāzes fails atrodas `backend/laravel-app/seekino_backup.sql`.

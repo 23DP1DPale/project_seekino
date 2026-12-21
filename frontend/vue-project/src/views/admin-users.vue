@@ -154,7 +154,8 @@
 <script setup>
 import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { apiBaseUrl, useAuth } from '@/services/auth'
+import { apiBaseUrl } from '@/services/api'
+import { useAuth } from '@/services/auth'
 
 const router = useRouter()
 const { token, user, fetchMe, clearSession } = useAuth()

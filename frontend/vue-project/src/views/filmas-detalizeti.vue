@@ -316,11 +316,11 @@
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
+import { apiBaseUrl } from '@/services/api'
 import { useAuth } from '@/services/auth'
 
 const route = useRoute()
 const { token, isAuthenticated } = useAuth()
-const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000'
 const movie = ref(null)
 const movieLoading = ref(false)
 const movieError = ref('')

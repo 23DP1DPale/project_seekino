@@ -89,7 +89,8 @@
 
 <script setup>
 import { computed, onMounted, ref } from 'vue'
-const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000'
+import { apiBaseUrl } from '@/services/api'
+
 const screenings = ref([])
 const screeningsLoading = ref(false)
 const screeningsError = ref('')

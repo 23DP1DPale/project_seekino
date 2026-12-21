@@ -230,12 +230,13 @@
 
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue'
+import { apiBaseUrl } from '@/services/api'
+
 const searchQuery = ref('')
 const selectedGenre = ref('Visi')
 const selectedAgeRating = ref('Visi')
 const selectedMaxPrice = ref(0)
 const sortBy = ref('Reitings')
-const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000'
 const defaultMoviePoster = 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=1000&q=80'
 const movies = ref([])
 const moviesLoading = ref(false)

@@ -34,4 +34,10 @@ class Movie extends Model
     {
         return $this->hasMany(Feedback::class, 'movie');
     }
+
+    public function favoritedBy(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'favorites', 'movie', 'user')
+            ->withTimestamps();
+    }
 }

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -42,5 +43,11 @@ class User extends Authenticatable
     protected function casts(): array
     {
         return [];
+    }
+
+    public function favorites(): BelongsToMany
+    {
+        return $this->belongsToMany(Movie::class, 'favorites', 'user', 'movie')
+            ->withTimestamps();
     }
 }

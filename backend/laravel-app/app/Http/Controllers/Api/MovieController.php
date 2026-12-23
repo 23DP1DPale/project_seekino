@@ -177,13 +177,23 @@ class MovieController extends Controller
         }
 
         $validator = Validator::make($request->all(), [
-            'rating' => ['required', 'numeric', 'min:1', 'max:5'],
+            'rating' => [
+                'bail', 'required', 'numeric', 'min:1', 'max:5',
+                // Check decoded JSON floats before multiple_of converts them to decimal strings.
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    if (is_float($value) && ! in_array($value, [1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0], true)) {
+                        $fail('Vērtējumam jābūt ar soli 0,5.');
+                    }
+                },
+                'multiple_of:0.5',
+            ],
             'comment' => ['required', 'string', 'max:1000'],
         ], [
             'rating.required' => 'Vērtējums ir obligāts.',
             'rating.numeric' => 'Vērtējumam jābūt skaitlim.',
             'rating.min' => 'Vērtējumam jābūt vismaz 1.',
             'rating.max' => 'Vērtējums nedrīkst pārsniegt 5.',
+            'rating.multiple_of' => 'Vērtējumam jābūt ar soli 0,5.',
             'comment.required' => 'Atsauksmes teksts ir obligāts.',
             'comment.string' => 'Atsauksmes tekstam jābūt tekstam.',
             'comment.max' => 'Atsauksme nedrīkst pārsniegt 1000 rakstzīmes.',
@@ -197,7 +207,7 @@ class MovieController extends Controller
         }
 
         $feedback = Feedback::create([
-            'rating' => round((float) $request->input('rating'), 1),
+            'rating' => (float) $validator->validated()['rating'],
             'comment' => trim((string) $request->input('comment')),
             'movie' => $movie->id,
             'user' => $user->id,

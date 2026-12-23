@@ -218,10 +218,12 @@
 
                                     <v-form @submit.prevent="submitFeedback">
                                         <div class="mb-3">
-                                            <span class="fact-label">Vērtējums</span>
+                                            <span class="fact-label">Vērtējums (1–5)</span>
                                             <v-rating
-                                                v-model="feedbackForm.rating"
+                                                :model-value="feedbackForm.rating"
+                                                @update:model-value="selectFeedbackRating"
                                                 color="#FFD166"
+                                                half-increments
                                                 hover
                                                 density="comfortable"
                                                 length="5"
@@ -246,7 +248,7 @@
                                             rounded="lg"
                                             class="text-none reserve-btn"
                                             :loading="feedbackSubmitting"
-                                            :disabled="feedbackSubmitting"
+                                            :disabled="feedbackSubmitting || !validFeedbackRatings.includes(feedbackForm.rating)"
                                         >
                                             Pievienot atsauksmi
                                         </v-btn>
@@ -333,7 +335,13 @@ const feedbacksMessage = ref('')
 const feedbackSubmitting = ref(false)
 const feedbackError = ref('')
 const feedbackSuccess = ref('')
+const validFeedbackRatings = [1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5]
 const feedbackForm = ref({ rating: 5, comment: '' })
+const selectFeedbackRating = (rating) => {
+    if (validFeedbackRatings.includes(rating)) {
+        feedbackForm.value.rating = rating
+    }
+}
 const selectedScreeningId = ref(null)
 const screeningsSection = ref(null)
 
@@ -521,8 +529,8 @@ const submitFeedback = async () => {
     feedbackError.value = ''
     feedbackSuccess.value = ''
 
-    if (!feedbackForm.value.rating || feedbackForm.value.rating < 1 || feedbackForm.value.rating > 5) {
-        feedbackError.value = 'Vērtējumam jābūt no 1 līdz 5.'
+    if (!validFeedbackRatings.includes(feedbackForm.value.rating)) {
+        feedbackError.value = 'Vērtējumam jābūt no 1 līdz 5 ar soli 0,5.'
         return
     }
 

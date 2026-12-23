@@ -65,6 +65,7 @@
                     >
                             <v-card class="movie-card h-100 rounded-xl">
                                 <v-img :src="movie.poster" height="230" cover />
+                                <FavoriteButton :movie="movie" overlay />
                                 <v-card-text>
                                 <div class="d-flex justify-space-between align-center mb-2">
                                     <h3 class="movie-title">{{ movie.title }}</h3>
@@ -186,6 +187,7 @@
 
 <script setup>
 import { computed, onMounted, ref } from 'vue'
+import FavoriteButton from '@/components/FavoriteButton.vue'
 import { apiBaseUrl } from '@/services/api'
 
 const movies = ref([])

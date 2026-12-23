@@ -107,6 +107,48 @@
             </v-form>
           </v-card>
 
+          <section class="mb-8" aria-labelledby="favorites-title">
+            <h2 id="favorites-title" class="section-title mb-4">Favorīti</h2>
+
+            <div v-if="favoritesLoading || (!favoritesLoaded && !favoritesError)" class="py-8 text-center" role="status">
+              <v-progress-circular indeterminate color="#E50914" />
+              <p class="movie-state-text mt-3 mb-0">Ielādē favorītus...</p>
+            </div>
+
+            <v-alert v-else-if="favoritesError" type="error" variant="tonal" class="mb-4">
+              <div class="d-flex align-center justify-space-between flex-wrap ga-3">
+                <span>{{ favoritesError }}</span>
+                <v-btn variant="outlined" rounded="lg" class="text-none" @click="loadFavorites">
+                  Mēģināt vēlreiz
+                </v-btn>
+              </div>
+            </v-alert>
+
+            <v-card v-else-if="favorites.length === 0" class="state-card pa-6 text-center">
+              <v-icon icon="mdi-heart-outline" size="36" class="state-icon mb-3" />
+              <p class="muted-copy mb-4">Tev vēl nav nevienas favorītfilmas. Pievieno filmas favorītiem no filmu kataloga.</p>
+              <v-btn color="#E50914" rounded="lg" class="text-none" to="/filmas">Skatīt filmas</v-btn>
+            </v-card>
+
+            <v-row v-else>
+              <v-col v-for="movie in favorites" :key="movie.id" cols="12" sm="6" lg="4">
+                <v-card class="favorite-movie-card h-100">
+                  <v-img :src="movie.image || movie.poster || defaultMoviePoster" :alt="movie.title || movie.name" height="200" cover />
+                  <FavoriteButton :movie="movie" overlay />
+                  <v-card-text>
+                    <h3 class="reservation-title">{{ movie.title || movie.name || 'Filmas nosaukums nav pieejams' }}</h3>
+                    <p class="muted-copy mt-2 mb-0">{{ movie.director || 'Režisors nav norādīts' }}</p>
+                  </v-card-text>
+                  <v-card-actions class="px-4 pb-4 mt-auto">
+                    <v-btn color="#E50914" variant="flat" block rounded="lg" class="text-none" append-icon="mdi-arrow-right" :to="`/filmas/${movie.id}`">
+                      Skatīt detaļas
+                    </v-btn>
+                  </v-card-actions>
+                </v-card>
+              </v-col>
+            </v-row>
+          </section>
+
           <section class="reservations-section">
             <div class="d-flex align-center justify-space-between flex-wrap ga-3 mb-4">
               <h2 class="section-title">Manas rezervācijas</h2>
@@ -255,12 +297,16 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
+import FavoriteButton from '@/components/FavoriteButton.vue'
 import { apiBaseUrl } from '@/services/api'
 import { useAuth } from '@/services/auth'
+import { useFavorites } from '@/services/favorites'
 
 const router = useRouter()
 const drawer = ref(false)
 const { token, user, isAuthenticated, authLoading, fetchMe, logout, clearSession, updateStoredUser } = useAuth()
+const { favorites, favoritesLoading, favoritesLoaded, favoritesError, loadFavorites } = useFavorites()
+const defaultMoviePoster = 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=1000&q=80'
 const reservations = ref([])
 const reservationsLoading = ref(false)
 const reservationsError = ref('')
@@ -545,12 +591,18 @@ onMounted(async () => {
 .state-card,
 .profile-hero,
 .profile-data-card,
-.reservation-card {
+.reservation-card,
+.favorite-movie-card {
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 16px;
   background: linear-gradient(165deg, rgba(18, 23, 36, 0.96), rgba(12, 15, 24, 0.96));
   color: #edf2ff;
   box-shadow: 0 22px 58px rgba(0, 0, 0, 0.34);
+}
+
+.favorite-movie-card {
+  display: flex;
+  flex-direction: column;
 }
 
 .profile-data-card :deep(.v-field),

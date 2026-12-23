@@ -4,9 +4,11 @@ import { useRoute } from 'vue-router'
 import AppFooter from '@/components/AppFooter.vue'
 import AppNavbar from '@/components/AppNavbar.vue'
 import { useAuth } from '@/services/auth'
+import { useFavorites } from '@/services/favorites'
 
 const route = useRoute()
 const { isAuthenticated } = useAuth()
+const { favoritesNotice, favoritesError, loadFavorites } = useFavorites()
 const usesSharedLayout = computed(() => true)
 const footerWithoutTopGap = computed(() =>
   route.path === '/profile' ||
@@ -34,6 +36,27 @@ const mobileNavItems = computed(() => [
       <router-view />
     </div>
     <AppFooter v-if="usesSharedLayout" :without-top-gap="footerWithoutTopGap" />
+
+    <v-snackbar
+      :model-value="Boolean(favoritesNotice)"
+      color="#982a34"
+      location="top"
+      :timeout="6000"
+      @update:model-value="!$event && (favoritesNotice = '')"
+    >
+      {{ favoritesNotice }}
+      <template #actions>
+        <v-btn
+          v-if="favoritesError && favoritesNotice === favoritesError"
+          variant="text"
+          class="text-none"
+          @click="loadFavorites"
+        >
+          Mēģināt vēlreiz
+        </v-btn>
+        <v-btn variant="text" icon="mdi-close" aria-label="Aizvērt paziņojumu" @click="favoritesNotice = ''" />
+      </template>
+    </v-snackbar>
 
     <nav v-if="usesSharedLayout" class="mobile-bottom-nav" aria-label="Mobilā galvenā navigācija">
       <RouterLink

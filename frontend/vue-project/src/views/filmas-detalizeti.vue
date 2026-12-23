@@ -97,7 +97,8 @@
                                     </v-col>
                                 </v-row>
 
-                                <div class="d-flex flex-wrap ga-3 mt-6">
+                                <div class="d-flex align-center flex-wrap ga-3 mt-6">
+                                    <FavoriteButton :movie="movie" />
                                     <v-btn
                                         color="#E50914"
                                         size="large"
@@ -316,6 +317,7 @@
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
+import FavoriteButton from '@/components/FavoriteButton.vue'
 import { apiBaseUrl } from '@/services/api'
 import { useAuth } from '@/services/auth'
 

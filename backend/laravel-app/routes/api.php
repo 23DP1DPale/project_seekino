@@ -38,6 +38,9 @@ Route::middleware('throttle:120,1')->group(function (): void {
     Route::get('/movies/{movie}', [MovieController::class, 'show']);
     Route::get('/screenings', [MovieController::class, 'screenings']);
     Route::get('/screenings/{screening}', [MovieController::class, 'showScreening']);
+    Route::get('/profile/favorites', [MovieController::class, 'profileFavorites']);
+    Route::post('/profile/favorites/{movieId}', [MovieController::class, 'storeFavorite'])->whereNumber('movieId');
+    Route::delete('/profile/favorites/{movieId}', [MovieController::class, 'destroyFavorite'])->whereNumber('movieId');
     Route::get('/profile/reservations', [ReservationController::class, 'profileReservations']);
     Route::patch('/profile/reservations/{reservation}/cancel', [ReservationController::class, 'cancelProfileReservation']);
     Route::post('/reservations', [ReservationController::class, 'store']);

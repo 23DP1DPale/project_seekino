@@ -11,6 +11,7 @@ use App\Models\Screening;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -74,6 +75,80 @@ class MovieController extends Controller
             ->loadMin('screenings as price', 'cost');
 
         return response()->json($this->movieResponse($movie, includeDetails: true));
+    }
+
+    public function profileFavorites(Request $request): JsonResponse
+    {
+        $user = $this->authenticatedUser($request);
+
+        if (! $user) {
+            return $this->unauthenticatedResponse();
+        }
+
+        $movies = $user->favorites()
+            ->with(['genres', 'screenings.cinemaHall'])
+            ->withAvg('feedbacks as rating', 'rating')
+            ->withMin('screenings as price', 'cost')
+            ->orderByPivotDesc('created_at')
+            ->orderByPivotDesc('id')
+            ->get();
+
+        return response()->json(
+            $movies->map(fn (Movie $movie): array => $this->movieResponse($movie))->values()
+        );
+    }
+
+    public function storeFavorite(Request $request, string $movieId): JsonResponse
+    {
+        $user = $this->authenticatedUser($request);
+
+        if (! $user) {
+            return $this->unauthenticatedResponse();
+        }
+
+        $movie = Movie::query()->find($movieId);
+
+        if (! $movie) {
+            return response()->json(['ziņa' => 'Filma netika atrasta.'], 404);
+        }
+
+        try {
+            $user->favorites()->attach($movie->id);
+        } catch (UniqueConstraintViolationException) {
+            return response()->json([
+                'ziņa' => 'Filma jau ir pievienota favorītiem.',
+                'movie_id' => $movie->id,
+            ]);
+        }
+
+        return response()->json([
+            'ziņa' => 'Filma veiksmīgi pievienota favorītiem.',
+            'movie_id' => $movie->id,
+        ], 201);
+    }
+
+    public function destroyFavorite(Request $request, string $movieId): JsonResponse
+    {
+        $user = $this->authenticatedUser($request);
+
+        if (! $user) {
+            return $this->unauthenticatedResponse();
+        }
+
+        $movie = Movie::query()->find($movieId);
+
+        if (! $movie) {
+            return response()->json(['ziņa' => 'Filma netika atrasta.'], 404);
+        }
+
+        $removed = $user->favorites()->detach($movie->id);
+
+        return response()->json([
+            'ziņa' => $removed
+                ? 'Filma veiksmīgi noņemta no favorītiem.'
+                : 'Filma nav pievienota favorītiem.',
+            'movie_id' => $movie->id,
+        ]);
     }
 
     public function feedbacks(Movie $movie): JsonResponse

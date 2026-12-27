@@ -322,6 +322,7 @@ import { useRoute } from 'vue-router'
 import FavoriteButton from '@/components/FavoriteButton.vue'
 import { apiBaseUrl } from '@/services/api'
 import { useAuth } from '@/services/auth'
+import { invalidateRecommendations } from '@/services/recommendations'
 
 const route = useRoute()
 const { token, isAuthenticated } = useAuth()
@@ -544,6 +545,7 @@ const submitFeedback = async () => {
         return
     }
 
+    const accessToken = token.value
     feedbackSubmitting.value = true
 
     try {
@@ -552,7 +554,7 @@ const submitFeedback = async () => {
             headers: {
                 Accept: 'application/json',
                 'Content-Type': 'application/json',
-                Authorization: `Bearer ${token.value}`,
+                Authorization: `Bearer ${accessToken}`,
             },
             body: JSON.stringify({
                 rating: feedbackForm.value.rating,
@@ -565,6 +567,7 @@ const submitFeedback = async () => {
             throw new Error(feedbackResponseError(data) || 'Atsauksmi neizdevās pievienot.')
         }
 
+        invalidateRecommendations(accessToken)
         feedbackForm.value = { rating: 5, comment: '' }
         feedbackSuccess.value = data.ziņa || 'Atsauksme veiksmīgi pievienota.'
 

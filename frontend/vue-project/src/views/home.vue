@@ -18,6 +18,8 @@
             </section>
 
             <v-container class="py-8">
+                <MovieRecommendations />
+
                 <div class="d-flex align-center justify-space-between mb-4 flex-wrap ga-3">
                     <h2 class="section-title">Populārākās filmas</h2>
                 </div>
@@ -188,6 +190,7 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
 import FavoriteButton from '@/components/FavoriteButton.vue'
+import MovieRecommendations from '@/components/MovieRecommendations.vue'
 import { apiBaseUrl } from '@/services/api'
 
 const movies = ref([])

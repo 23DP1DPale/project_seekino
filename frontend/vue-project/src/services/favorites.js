@@ -1,6 +1,7 @@
 import { computed, readonly, ref, watch } from 'vue'
 import { apiBaseUrl } from './api'
 import { useAuth } from './auth'
+import { invalidateRecommendations } from './recommendations'
 
 const { token, isAuthenticated, authLoading } = useAuth()
 const sessionToken = computed(() => isAuthenticated.value && !authLoading.value ? token.value : '')
@@ -76,6 +77,7 @@ async function toggleFavorite(movie) {
     } else {
       favorites.value = [...favorites.value, movie]
     }
+    invalidateRecommendations(accessToken)
   } catch {
     if (version === sessionVersion) {
       favoritesNotice.value = removing

@@ -1,9 +1,9 @@
 <?php
 
-use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\AdminMovieController;
 use App\Http\Controllers\Api\AdminScreeningController;
 use App\Http\Controllers\Api\AdminUserController;
+use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\MovieController;
 use App\Http\Controllers\Api\ReservationController;
 use Illuminate\Support\Facades\Route;
@@ -39,6 +39,7 @@ Route::middleware('throttle:120,1')->group(function (): void {
     Route::get('/screenings', [MovieController::class, 'screenings']);
     Route::get('/screenings/{screening}', [MovieController::class, 'showScreening']);
     Route::get('/profile/favorites', [MovieController::class, 'profileFavorites']);
+    Route::get('/profile/recommendations', [MovieController::class, 'profileRecommendations']);
     Route::post('/profile/favorites/{movieId}', [MovieController::class, 'storeFavorite'])->whereNumber('movieId');
     Route::delete('/profile/favorites/{movieId}', [MovieController::class, 'destroyFavorite'])->whereNumber('movieId');
     Route::get('/profile/reservations', [ReservationController::class, 'profileReservations']);

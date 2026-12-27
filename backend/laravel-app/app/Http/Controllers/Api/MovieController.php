@@ -9,6 +9,7 @@ use App\Models\Hall;
 use App\Models\Movie;
 use App\Models\Screening;
 use App\Models\User;
+use App\Services\RecommendationService;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -96,6 +97,22 @@ class MovieController extends Controller
         return response()->json(
             $movies->map(fn (Movie $movie): array => $this->movieResponse($movie))->values()
         );
+    }
+
+    public function profileRecommendations(Request $request, RecommendationService $recommendations): JsonResponse
+    {
+        $user = $this->authenticatedUser($request);
+
+        if (! $user) {
+            return $this->unauthenticatedResponse();
+        }
+
+        $result = $recommendations->recommend($user);
+
+        return response()->json([
+            'personalized' => $result['personalized'],
+            'recommendations' => array_map($this->recommendationResponse(...), $result['recommendations']),
+        ]);
     }
 
     public function storeFavorite(Request $request, string $movieId): JsonResponse
@@ -298,6 +315,37 @@ class MovieController extends Controller
             ] : null,
             'seats' => $seats,
         ]);
+    }
+
+    private function recommendationResponse(array $recommendation): array
+    {
+        $movie = $recommendation['movie'];
+        $primaryGenre = $movie->genres->firstWhere('pivot.primary_genre', true) ?? $movie->genres->first();
+        $screening = $recommendation['next_screening_at'];
+        $reason = ['type' => $recommendation['reason']['type']];
+
+        if ($reason['type'] === 'genre_match') {
+            $genresById = $movie->genres->keyBy('id');
+            $reason['genres'] = array_map(fn (array $match): array => [
+                'id' => $match['genre_id'],
+                'name' => $genresById[$match['genre_id']]->name,
+            ], $recommendation['reason']['genres']);
+        }
+
+        return [
+            'id' => $movie->id,
+            'name' => $movie->name,
+            'length' => $movie->length,
+            'genre' => $primaryGenre?->name,
+            'age_restriction' => $movie->age_restriction,
+            'poster' => $this->imageFor($movie),
+            'next_screening' => [
+                'date' => $screening->toDateString(),
+                'time' => $screening->toTimeString(),
+                'datetime' => $screening->toDateTimeString(),
+            ],
+            'reason' => $reason,
+        ];
     }
 
     private function movieResponse(Movie $movie, bool $includeDetails = false): array
